@@ -1,0 +1,1656 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>susa — компоненты дизайн-системы</title>
+    <style>
+      @import url('../src/assets/fonts/fonts.css');
+
+      :root {
+        --paper: #f5f5f5;
+        --surface: #ffffff;
+        --surface-2: #ededed;
+        --surface-3: #e2e2e2;
+        --ink: #101010;
+        --ink-soft: #343434;
+        --muted: #5c5c5c;
+        --line: rgba(16, 16, 16, 0.26);
+        --line-strong: rgba(16, 16, 16, 0.62);
+        --grid: rgba(16, 16, 16, 0.075);
+        --red: #d62828;
+        --red-deep: #b71c1c;
+        --red-soft: #fce8e8;
+        --white: #ffffff;
+        --focus: #b71c1c;
+        --display: 'Rubik Wet Paint', 'Shantell Sans', 'Trebuchet MS', sans-serif;
+        --marker: 'Shantell Sans', 'Segoe UI', 'Trebuchet MS', sans-serif;
+        --hand: 'Caveat', 'Segoe Script', cursive;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        -webkit-text-size-adjust: 100%;
+      }
+
+      body {
+        margin: 0;
+        min-width: 320px;
+        background:
+          radial-gradient(760px 430px at 50% -6%, #ffffff, rgba(255, 255, 255, 0) 72%),
+          linear-gradient(to right, var(--grid) 1px, transparent 1px) 0 0 / 30px 30px,
+          linear-gradient(to bottom, var(--grid) 1px, transparent 1px) 0 0 / 30px 30px,
+          var(--paper);
+        color: var(--ink);
+        font: 400 15.5px/1.55 var(--marker);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      h1,
+      h2,
+      h3,
+      h4,
+      p,
+      figure {
+        margin: 0;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      ::selection {
+        background: var(--ink);
+        color: var(--white);
+      }
+
+      :focus-visible {
+        outline: 3px solid var(--focus);
+        outline-offset: 3px;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      .ds-shell {
+        width: 100%;
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 44px 24px 74px;
+      }
+
+      .ds-head {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 24px;
+        align-items: end;
+        padding-bottom: 26px;
+        border-bottom: 2.4px solid var(--ink);
+      }
+
+      .ds-title {
+        position: relative;
+        display: inline-block;
+        max-width: 100%;
+        font: 800 clamp(36px, 5.3vw, 62px) / 1.02 var(--marker);
+        letter-spacing: -0.015em;
+        text-wrap: balance;
+      }
+
+      .ds-scribble {
+        position: absolute;
+        right: 0;
+        bottom: -13px;
+        width: min(250px, 56%);
+        height: 18px;
+        fill: none;
+        stroke: var(--red-deep);
+        stroke-width: 3.4;
+        stroke-linecap: round;
+        overflow: visible;
+      }
+
+      .ds-lead {
+        max-width: 58ch;
+        margin-top: 24px;
+        color: var(--ink-soft);
+        font-size: 16px;
+        text-wrap: pretty;
+      }
+
+      .ds-stamp {
+        display: grid;
+        place-items: center;
+        width: 108px;
+        height: 108px;
+        padding: 12px;
+        border: 2.3px solid var(--ink);
+        border-radius: 50% 47% 52% 49% / 48% 52% 47% 51%;
+        background: var(--red);
+        box-shadow: 4px 4px 0 var(--ink);
+        color: var(--white);
+        font: 700 22px/1.04 var(--hand);
+        text-align: center;
+        transform: rotate(7deg);
+      }
+
+      .ds-toc {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 30px;
+      }
+
+      .ds-toc a {
+        padding: 4px 12px;
+        border: 2px solid var(--ink);
+        border-radius: 9px 5px 9px 6px / 6px 9px 5px 9px;
+        background: var(--surface);
+        color: var(--ink);
+        font-size: 12.5px;
+        font-weight: 700;
+        line-height: 1.45;
+        text-decoration: none;
+      }
+
+      .ds-toc a:hover,
+      .ds-toc a:focus-visible {
+        background: var(--ink);
+        color: var(--white);
+      }
+
+      .ds-section {
+        padding: 31px 0 35px;
+        border-bottom: 2px dashed var(--line-strong);
+        scroll-margin-top: 18px;
+      }
+
+      .ds-section h2 {
+        margin-bottom: 6px;
+        font: 800 clamp(28px, 3.2vw, 38px) / 1.03 var(--marker);
+        letter-spacing: -0.015em;
+      }
+
+      .ds-section__lead {
+        max-width: 60ch;
+        margin-bottom: 19px;
+        color: var(--muted);
+        font-size: 14.5px;
+        text-wrap: pretty;
+      }
+
+      .ds-section h3 {
+        margin: 23px 0 10px;
+        font-size: 17px;
+        font-weight: 700;
+      }
+
+      .ds-section h4 {
+        font-size: 16px;
+        font-weight: 700;
+      }
+
+      .swatches {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 13px;
+      }
+
+      .swatch {
+        overflow: hidden;
+        border: 2.2px solid var(--ink);
+        border-radius: 9px 5px 11px 6px / 6px 11px 5px 9px;
+        background: var(--surface);
+        box-shadow: 4px 4px 0 var(--ink);
+      }
+
+      .swatch__color {
+        display: flex;
+        align-items: flex-end;
+        min-height: 82px;
+        padding: 10px;
+        border-bottom: 2px solid var(--ink);
+        background: var(--swatch);
+        color: var(--on, var(--ink));
+        font: 700 16px/1.1 var(--marker);
+        letter-spacing: -0.01em;
+      }
+
+      .swatch__info {
+        display: grid;
+        gap: 2px;
+        padding: 10px 11px 12px;
+      }
+
+      .swatch__role {
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.35;
+      }
+
+      .swatch__code {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+      }
+
+      .swatch__note {
+        margin-top: 3px;
+        color: var(--ink-soft);
+        font-size: 12px;
+        line-height: 1.42;
+      }
+
+      .ds-table-wrap {
+        overflow-x: auto;
+        border: 2.2px solid var(--ink);
+        border-radius: 9px 5px 11px 6px / 6px 11px 5px 9px;
+        background: var(--surface);
+        box-shadow: 4px 4px 0 var(--ink);
+      }
+
+      table {
+        width: 100%;
+        min-width: 580px;
+        border-collapse: collapse;
+        font-size: 13px;
+        line-height: 1.45;
+      }
+
+      th,
+      td {
+        padding: 9px 11px;
+        border-bottom: 1.5px dashed var(--line);
+        text-align: left;
+        vertical-align: top;
+      }
+
+      thead th {
+        background: var(--surface-2);
+        color: var(--ink);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+
+      tbody tr:last-child td {
+        border-bottom: 0;
+      }
+
+      td code,
+      p code,
+      li code {
+        padding: 1px 5px;
+        border: 1.5px solid var(--line-strong);
+        border-radius: 5px 3px 5px 4px / 4px 5px 3px 5px;
+        background: var(--surface-2);
+        font: 600 12px/1.4 var(--marker);
+        white-space: nowrap;
+      }
+
+      .type-list {
+        border-top: 2.4px solid var(--ink);
+      }
+
+      .type-row {
+        display: grid;
+        grid-template-columns: 180px minmax(0, 1fr);
+        gap: 20px;
+        align-items: baseline;
+        padding: 14px 0;
+        border-bottom: 2px dashed var(--line-strong);
+      }
+
+      .type-meta {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.45;
+      }
+
+      .type-meta b {
+        display: block;
+        margin-bottom: 2px;
+        color: var(--ink);
+        font-size: 13px;
+      }
+
+      .type-display {
+        font: 400 clamp(48px, 7vw, 82px) / 0.95 var(--display);
+        letter-spacing: 0.01em;
+      }
+
+      .type-h1 {
+        font: 800 clamp(34px, 4.5vw, 52px) / 1.03 var(--marker);
+        letter-spacing: -0.015em;
+      }
+
+      .type-h2 {
+        font: 800 clamp(28px, 3.4vw, 38px) / 1.04 var(--marker);
+        letter-spacing: -0.015em;
+      }
+
+      .type-h3 {
+        font: 800 clamp(21px, 2.4vw, 26px) / 1.12 var(--marker);
+        letter-spacing: -0.01em;
+      }
+
+      .type-h4 {
+        font: 700 17px/1.35 var(--marker);
+      }
+
+      .type-body {
+        max-width: 60ch;
+        font-size: 15.5px;
+        line-height: 1.52;
+      }
+
+      .type-small {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.45;
+      }
+
+      .type-hand {
+        color: var(--red-deep);
+        font: 700 28px/1.05 var(--hand);
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 42px;
+        padding: 8px 15px;
+        border: 2.2px solid var(--ink);
+        border-radius: 10px 6px 9px 7px / 7px 9px 6px 10px;
+        background: var(--surface);
+        color: var(--ink);
+        box-shadow: 3px 3px 0 var(--ink);
+        font: 700 14px/1.25 var(--marker);
+        text-align: center;
+        text-decoration: none;
+        transition:
+          transform 0.15s cubic-bezier(0.2, 0.75, 0.25, 1),
+          box-shadow 0.15s ease,
+          background 0.15s ease,
+          color 0.15s ease;
+      }
+
+      .btn:hover,
+      .btn.is-hover {
+        background: var(--surface-2);
+        transform: translate(-2px, -2px);
+        box-shadow: 5px 5px 0 var(--ink);
+      }
+
+      .btn:active,
+      .btn.is-active {
+        transform: translate(1px, 1px);
+        box-shadow: 1px 1px 0 var(--ink);
+      }
+
+      .btn.is-focus {
+        outline: 3px solid var(--focus);
+        outline-offset: 3px;
+      }
+
+      .btn:disabled {
+        border-color: var(--line-strong);
+        background: var(--surface-3);
+        color: var(--muted);
+        box-shadow: none;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .btn--accent {
+        background: var(--red);
+        color: var(--white);
+      }
+
+      .btn--accent:hover,
+      .btn--accent.is-hover {
+        background: var(--red-deep);
+      }
+
+      .btn--accent:disabled {
+        background: var(--red-soft);
+        color: var(--red-deep);
+      }
+
+      .btn--quiet {
+        min-height: 36px;
+        padding: 5px 8px;
+        border-color: transparent;
+        background: transparent;
+        box-shadow: none;
+        color: var(--red-deep);
+        text-decoration: underline;
+        text-decoration-thickness: 2px;
+        text-underline-offset: 4px;
+      }
+
+      .btn--quiet:hover,
+      .btn--quiet.is-hover {
+        background: var(--surface-2);
+        box-shadow: none;
+        color: var(--ink);
+        transform: none;
+      }
+
+      .btn--quiet:active,
+      .btn--quiet.is-active {
+        background: var(--surface-3);
+        box-shadow: none;
+        transform: translateY(1px);
+      }
+
+      .btn--quiet:disabled {
+        background: transparent;
+        color: var(--muted);
+        text-decoration: none;
+      }
+
+      .variant {
+        display: grid;
+        grid-template-columns: 146px minmax(0, 1fr);
+        gap: 12px;
+        align-items: start;
+        padding: 14px 0;
+        border-bottom: 2px dashed var(--line-strong);
+      }
+
+      .variant:last-child {
+        border-bottom: 0;
+      }
+
+      .variant__name {
+        padding-top: 9px;
+        font-size: 13.5px;
+        font-weight: 700;
+      }
+
+      .variant__name code {
+        display: block;
+        width: fit-content;
+        margin-top: 4px;
+        font-size: 12px;
+        white-space: normal;
+      }
+
+      .states {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 13px;
+      }
+
+      .state {
+        display: grid;
+        gap: 8px;
+        justify-items: start;
+      }
+
+      .state span {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1.2;
+      }
+
+      .field-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 11px;
+      }
+
+      .field-card {
+        padding: 12px 13px 13px;
+        border: 1.8px solid var(--line-strong);
+        border-radius: 9px 5px 10px 6px / 6px 10px 5px 9px;
+        background: var(--surface);
+      }
+
+      .field-card__state {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .field {
+        display: grid;
+        gap: 5px;
+      }
+
+      .field label {
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.35;
+      }
+
+      .field input {
+        width: 100%;
+        min-height: 44px;
+        padding: 8px 10px;
+        border: 2px solid var(--line-strong);
+        border-radius: 8px 5px 9px 6px / 6px 9px 5px 8px;
+        background: var(--surface);
+        color: var(--ink);
+        font-size: 14px;
+        line-height: 1.4;
+        transition:
+          border-color 0.15s ease,
+          background 0.15s ease;
+      }
+
+      .field input::placeholder {
+        color: var(--muted);
+        opacity: 1;
+      }
+
+      .field input:hover,
+      .field input.is-hover {
+        border-color: var(--ink);
+      }
+
+      .field input:focus,
+      .field input.is-focus {
+        border-color: var(--ink);
+        outline: 3px solid var(--focus);
+        outline-offset: 2px;
+      }
+
+      .field input:disabled,
+      .field input.is-disabled {
+        border-color: var(--line);
+        background: var(--surface-3);
+        color: var(--muted);
+        cursor: not-allowed;
+      }
+
+      .field input[aria-invalid='true'],
+      .field input.is-error {
+        border-color: var(--red-deep);
+        background: var(--red-soft);
+      }
+
+      .field__hint {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.4;
+      }
+
+      .field__error {
+        display: flex;
+        gap: 5px;
+        align-items: flex-start;
+        color: var(--red-deep);
+        font-size: 12.5px;
+        font-weight: 700;
+        line-height: 1.4;
+      }
+
+      .field__error svg {
+        flex: 0 0 auto;
+        margin-top: 1px;
+      }
+
+      .field__ok {
+        color: var(--ink);
+        font-size: 12.5px;
+        font-weight: 700;
+        line-height: 1.4;
+      }
+
+      .live-form {
+        display: grid;
+        grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
+        gap: 16px;
+        align-items: end;
+        margin-top: 17px;
+        padding: 15px;
+        border: 2.2px solid var(--ink);
+        border-radius: 9px 5px 11px 6px / 6px 11px 5px 9px;
+        background: var(--surface);
+        box-shadow: 4px 4px 0 var(--ink);
+      }
+
+      .live-form__note {
+        align-self: center;
+        color: var(--ink-soft);
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .tokens {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px 30px;
+      }
+
+      .space-row {
+        display: grid;
+        grid-template-columns: 86px minmax(0, 1fr) 54px;
+        gap: 10px;
+        align-items: center;
+        padding: 6px 0;
+        border-bottom: 1.5px dashed var(--line);
+        font-size: 12.5px;
+      }
+
+      .space-row:last-child {
+        border-bottom: 0;
+      }
+
+      .space-bar {
+        display: block;
+        height: 11px;
+        width: var(--w);
+        max-width: 100%;
+        border: 1.8px solid var(--ink);
+        border-radius: 4px 2px 3px 2px / 2px 3px 2px 4px;
+        background: var(--red);
+      }
+
+      .radius-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .radius-tile {
+        display: grid;
+        place-items: center;
+        width: 94px;
+        height: 64px;
+        border: 2.2px solid var(--ink);
+        border-radius: var(--r);
+        background: var(--surface);
+        box-shadow: 3px 3px 0 var(--ink);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .sample-folders {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px 28px;
+        align-items: flex-start;
+        padding: 17px;
+        border: 2.2px solid var(--ink);
+        border-radius: 9px 5px 11px 6px / 6px 11px 5px 9px;
+        background: var(--surface);
+        box-shadow: 4px 4px 0 var(--ink);
+      }
+
+      .sample-folder {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .folder-art {
+        position: relative;
+        display: block;
+        width: 74px;
+        height: 60px;
+        isolation: isolate;
+        filter: drop-shadow(4px 4px 0 rgba(16, 16, 16, 0.22));
+        --folder: #ffffff;
+        --folder-tab: #dedede;
+      }
+
+      .folder-art--shade {
+        --folder: #e7e7e7;
+        --folder-tab: #ffffff;
+      }
+
+      .folder-art--active::after {
+        background: var(--red) !important;
+      }
+
+      .folder-art--active .folder-art__glyph {
+        color: var(--white);
+      }
+
+      .folder-art--active + .sample-folder__label {
+        padding: 2px 8px;
+        border: 1.8px solid var(--ink);
+        border-radius: 9px 5px 8px 6px / 6px 8px 5px 9px;
+        background: var(--red);
+        color: var(--white);
+      }
+
+      .folder-art::before {
+        content: '';
+        position: absolute;
+        z-index: 0;
+        top: 3px;
+        left: 5px;
+        width: 40px;
+        height: 25px;
+        border: 2.1px solid var(--ink);
+        border-bottom: 0;
+        border-radius: 8px 7px 0 0 / 6px 9px 0 0;
+        background: var(--folder-tab);
+        transform: rotate(-2.5deg);
+      }
+
+      .folder-art__paper {
+        position: absolute;
+        z-index: 1;
+        inset: 8px 8px 12px;
+        border: 1.9px solid var(--ink);
+        border-radius: 3px 4px 0 0;
+        background: var(--surface);
+        transform: rotate(1.8deg);
+      }
+
+      .folder-art::after {
+        content: '';
+        position: absolute;
+        z-index: 2;
+        right: -1px;
+        bottom: 0;
+        left: -1px;
+        height: 41px;
+        border: 2.1px solid var(--ink);
+        border-radius: 5px 10px 8px 9px / 8px 7px 10px 6px;
+        background: var(--folder);
+      }
+
+      .folder-art__glyph {
+        position: absolute;
+        z-index: 3;
+        bottom: 7px;
+        left: 50%;
+        display: grid;
+        place-items: center;
+        color: var(--ink);
+        transform: translateX(-50%);
+      }
+
+      .folder-art__glyph svg {
+        width: 25px;
+        height: 25px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.1;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .sample-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 18px;
+        align-items: start;
+        margin-top: 18px;
+      }
+
+      .sample-win {
+        overflow: hidden;
+        border: 2.2px solid var(--ink);
+        border-radius: 13px 7px 15px 8px / 8px 15px 7px 13px;
+        background: var(--surface);
+        box-shadow: 6px 6px 0 var(--ink);
+      }
+
+      .sample-win__bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        min-height: 42px;
+        padding: 0 8px 0 13px;
+        border-bottom: 2.2px solid var(--ink);
+        background: var(--ink);
+        color: var(--white);
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .sample-win__ctrls {
+        display: flex;
+        gap: 5px;
+      }
+
+      .sample-win__ctrls span {
+        display: grid;
+        place-items: center;
+        width: 26px;
+        height: 25px;
+        border: 2px solid var(--ink);
+        border-radius: 6px 4px 6px 5px / 5px 6px 4px 6px;
+        background: var(--surface);
+        color: var(--ink);
+        font-size: 15px;
+        line-height: 1;
+      }
+
+      .sample-win__ctrls span:last-child {
+        background: var(--red);
+        color: var(--white);
+      }
+
+      .sample-win__body {
+        padding: 16px 17px 18px;
+      }
+
+      .sample-win__body h4 {
+        margin-bottom: 6px;
+        font: 800 22px/1.1 var(--marker);
+        letter-spacing: -0.01em;
+      }
+
+      .sample-win__body p {
+        color: var(--ink-soft);
+        font-size: 13.5px;
+        line-height: 1.48;
+      }
+
+      .sample-pcard {
+        overflow: hidden;
+        border: 2.2px solid var(--ink);
+        border-radius: 9px 5px 11px 6px / 6px 11px 5px 9px;
+        background: var(--surface);
+        box-shadow: 4px 4px 0 var(--ink);
+      }
+
+      .sample-pcard img {
+        display: block;
+        width: 100%;
+        height: 118px;
+        border-bottom: 2.2px solid var(--ink);
+        object-fit: cover;
+        object-position: top center;
+        filter: grayscale(1) contrast(1.04);
+      }
+
+      .sample-pcard__body {
+        padding: 10px 13px 13px;
+      }
+
+      .sample-pcard__kicker {
+        margin-bottom: 2px;
+        color: var(--red-deep);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+
+      .sample-pcard__title {
+        font: 800 24px/1.12 var(--marker);
+        letter-spacing: -0.01em;
+      }
+
+      .sample-pcard__tag {
+        margin-top: 2px;
+        color: var(--ink-soft);
+        font-size: 13px;
+      }
+
+      .sample-pcard__go {
+        margin-top: 8px;
+        color: var(--red-deep);
+        font-size: 13px;
+        font-weight: 800;
+      }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .chip {
+        padding: 3px 9px;
+        border: 1.7px solid var(--ink);
+        border-radius: 100px;
+        background: var(--surface);
+        font-size: 12.5px;
+        font-weight: 600;
+        line-height: 1.4;
+      }
+
+      .chip--core {
+        border-color: var(--ink);
+        background: var(--ink);
+        color: var(--white);
+        font-weight: 700;
+      }
+
+      .ds-list {
+        display: grid;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        font-size: 14.5px;
+        line-height: 1.52;
+      }
+
+      .ds-list li {
+        position: relative;
+        padding-left: 22px;
+      }
+
+      .ds-list li::before {
+        content: '→';
+        position: absolute;
+        left: 0;
+        top: 0;
+        color: var(--red-deep);
+        font-weight: 800;
+      }
+
+      .ds-foot {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 10px;
+        padding-top: 23px;
+        color: var(--muted);
+        font-size: 12.5px;
+      }
+
+      .ds-foot a {
+        color: var(--red-deep);
+        font-weight: 700;
+        text-underline-offset: 3px;
+      }
+
+      .toast {
+        position: fixed;
+        z-index: 50;
+        bottom: 18px;
+        left: 50%;
+        max-width: calc(100vw - 24px);
+        padding: 9px 16px;
+        border: 2px solid var(--white);
+        border-radius: 11px 6px 10px 7px / 7px 10px 6px 11px;
+        background: var(--ink);
+        color: var(--white);
+        box-shadow: 4px 4px 0 var(--red);
+        font-size: 13.5px;
+        font-weight: 700;
+        opacity: 0;
+        pointer-events: none;
+        transform: translate(-50%, 12px);
+        transition:
+          opacity 0.18s ease,
+          transform 0.18s ease;
+      }
+
+      .toast.is-visible {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+
+      @media (max-width: 760px) {
+        .ds-shell {
+          padding: 28px 16px 58px;
+        }
+
+        .ds-head {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 18px;
+        }
+
+        .ds-stamp {
+          display: none;
+        }
+
+        .type-row,
+        .variant {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 8px;
+        }
+
+        .variant__name {
+          padding-top: 0;
+        }
+
+        .variant__name code {
+          display: inline-block;
+          margin: 0 0 0 5px;
+        }
+
+        .tokens,
+        .sample-grid,
+        .live-form {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .live-form {
+          align-items: start;
+          gap: 10px;
+        }
+      }
+
+      @media (max-width: 420px) {
+        .ds-shell {
+          padding-right: 12px;
+          padding-left: 12px;
+        }
+
+        .ds-toc a {
+          padding: 4px 9px;
+          font-size: 12px;
+        }
+
+        .field-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .sample-folders {
+          gap: 16px 18px;
+          padding: 14px;
+        }
+
+        .radius-tile {
+          width: calc(50% - 5px);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          transition-duration: 0.001ms !important;
+          animation-duration: 0.001ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="ds-shell">
+      <header class="ds-head">
+        <div>
+          <h1 class="ds-title">
+            маркерный рабочий стол
+            <svg class="ds-scribble" viewBox="0 0 250 18" aria-hidden="true">
+              <path d="M4 11C38 3 66 15 100 9s62 2 92-3 40 2 52 6" />
+            </svg>
+          </h1>
+          <p class="ds-lead">
+            Чёрно-белая графика, один красный акцент и толстый маркер. Логика интерфейса —
+            операционная система: папки, окна, таскбар, понятные состояния и действия.
+          </p>
+        </div>
+        <div class="ds-stamp" aria-hidden="true">чб<br />+ красный</div>
+      </header>
+
+      <nav class="ds-toc" aria-label="Разделы страницы компонентов">
+        <a href="#colors">Цвета</a>
+        <a href="#type">Типографика</a>
+        <a href="#buttons">Кнопки</a>
+        <a href="#fields">Поля</a>
+        <a href="#space">Пространство</a>
+        <a href="#pieces">Компоненты</a>
+        <a href="#motion">Вне статичной точки</a>
+      </nav>
+
+      <section class="ds-section" id="colors">
+        <h2>Цвета</h2>
+        <p class="ds-section__lead">
+          Только белый, чёрный, серые тона и красный. Красный — не украшение: им
+          помечаются активная папка, главное действие, ошибка, закрытие окна и статус.
+        </p>
+        <div class="swatches">
+          <article class="swatch">
+            <div class="swatch__color" style="--swatch: #f5f5f5">Aa · бумага</div>
+            <div class="swatch__info">
+              <span class="swatch__role">Фон</span>
+              <span class="swatch__code">--paper · #F5F5F5</span>
+              <span class="swatch__note">Клетчатая основа. Текст 17.5:1.</span>
+            </div>
+          </article>
+          <article class="swatch">
+            <div class="swatch__color" style="--swatch: #ffffff">Aa · лист</div>
+            <div class="swatch__info">
+              <span class="swatch__role">Поверхность</span>
+              <span class="swatch__code">--surface · #FFFFFF</span>
+              <span class="swatch__note">Окна, карточки, поля. Текст 19:1.</span>
+            </div>
+          </article>
+          <article class="swatch">
+            <div class="swatch__color" style="--swatch: #101010; --on: #ffffff">Aa · чернила</div>
+            <div class="swatch__info">
+              <span class="swatch__role">Текст, контур, шапки окон</span>
+              <span class="swatch__code">--ink · #101010</span>
+              <span class="swatch__note">Белый поверх — 19:1.</span>
+            </div>
+          </article>
+          <article class="swatch">
+            <div class="swatch__color" style="--swatch: #d62828; --on: #ffffff">Aa · красный</div>
+            <div class="swatch__info">
+              <span class="swatch__role">Акцент и главное действие</span>
+              <span class="swatch__code">--red · #D62828</span>
+              <span class="swatch__note">Белый текст 5.0:1.</span>
+            </div>
+          </article>
+          <article class="swatch">
+            <div class="swatch__color" style="--swatch: #b71c1c; --on: #ffffff">Aa · тёмный красный</div>
+            <div class="swatch__info">
+              <span class="swatch__role">Красный текст и hover</span>
+              <span class="swatch__code">--red-deep · #B71C1C</span>
+              <span class="swatch__note">6.6:1 на листе, 6.0:1 на бумаге.</span>
+            </div>
+          </article>
+          <article class="swatch">
+            <div class="swatch__color" style="--swatch: #fce8e8">Aa · розовая бумага</div>
+            <div class="swatch__info">
+              <span class="swatch__role">Мягкая ошибка и disabled</span>
+              <span class="swatch__code">--red-soft · #FCE8E8</span>
+              <span class="swatch__note">Чернила 16:1, тёмный красный 5.6:1.</span>
+            </div>
+          </article>
+          <article class="swatch">
+            <div class="swatch__color" style="--swatch: #ededed">Aa · серая бумага</div>
+            <div class="swatch__info">
+              <span class="swatch__role">Вторая поверхность</span>
+              <span class="swatch__code">--surface-2 · #EDEDED</span>
+              <span class="swatch__note">Чипы, вторичные плашки, штриховка.</span>
+            </div>
+          </article>
+          <article class="swatch">
+            <div class="swatch__color" style="--swatch: #5c5c5c; --on: #ffffff">Aa · серый</div>
+            <div class="swatch__info">
+              <span class="swatch__role">Вторичный текст</span>
+              <span class="swatch__code">--muted · #5C5C5C</span>
+              <span class="swatch__note">6.1:1 на бумаге, 6.7:1 на листе.</span>
+            </div>
+          </article>
+        </div>
+
+        <h3>Контраст и служебные роли</h3>
+        <div class="ds-table-wrap" data-impeccable-ignore="cramped-padding">
+          <table>
+            <thead>
+              <tr>
+                <th>Роль</th>
+                <th>Токен</th>
+                <th>HEX</th>
+                <th>Проверка</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Основной текст</td>
+                <td><code>--ink</code></td>
+                <td>#101010</td>
+                <td>17.45:1 на бумаге, 19.03:1 на листе</td>
+              </tr>
+              <tr>
+                <td>Вторичный текст</td>
+                <td><code>--muted</code></td>
+                <td>#5C5C5C</td>
+                <td>6.13:1 на бумаге, 6.69:1 на листе</td>
+              </tr>
+              <tr>
+                <td>Главное действие</td>
+                <td><code>--red</code></td>
+                <td>#D62828</td>
+                <td>белый текст 5.01:1; рамка 2.2 px</td>
+              </tr>
+              <tr>
+                <td>Ошибка и акцентный текст</td>
+                <td><code>--red-deep</code></td>
+                <td>#B71C1C</td>
+                <td>6.57:1 на листе, 6.03:1 на бумаге</td>
+              </tr>
+              <tr>
+                <td>Фокус</td>
+                <td><code>--focus</code></td>
+                <td>#B71C1C</td>
+                <td>кольцо 3 px, отступ 3 px; на чёрной шапке — белое</td>
+              </tr>
+              <tr>
+                <td>Границы</td>
+                <td><code>--ink</code> / <code>--line-strong</code></td>
+                <td>#101010 / rgba(16,16,16,.62)</td>
+                <td>контур окна 19:1; слабые разделители — пунктир</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="ds-section" id="type">
+        <h2>Типографика</h2>
+        <p class="ds-section__lead">
+          Rubik Wet Paint — только для логотипа и большой фоновой надписи. Shantell Sans
+          несёт заголовки, интерфейс и основной текст: у него маркерный штрих и хорошая
+          читаемость. Caveat — для коротких ручных пометок.
+        </p>
+        <div class="type-list">
+          <div class="type-row">
+            <div class="type-meta"><b>Логотип и фон</b>Rubik Wet Paint 400<br />64–286 px · 0.9–0.95</div>
+            <p class="type-display">susa</p>
+          </div>
+          <div class="type-row">
+            <div class="type-meta"><b>H1 · имя</b>Shantell Sans 800 · 40 → 30 px<br />1.04 · −0.02em</div>
+            <p class="type-h1">Ксения Осинцева</p>
+          </div>
+          <div class="type-row">
+            <div class="type-meta"><b>H2 · раздел</b>Shantell Sans 800 · 46 → 32 px<br />1.02 · −0.015em</div>
+            <p class="type-h2">проекты</p>
+          </div>
+          <div class="type-row">
+            <div class="type-meta"><b>H3 · кейс</b>Shantell Sans 800 · 23–26 px<br />1.12</div>
+            <p class="type-h3">СВОи дети</p>
+          </div>
+          <div class="type-row">
+            <div class="type-meta"><b>H4 · микро-заголовок</b>Shantell Sans 700 · 17 px<br />1.35</div>
+            <p class="type-h4">Что сделано</p>
+          </div>
+          <div class="type-row">
+            <div class="type-meta"><b>Body</b>Shantell Sans 400 · 13.5–16 px<br />1.43–1.55</div>
+            <p class="type-body">
+              Fullstack-разработчик: React и TypeScript на клиенте, Laravel и MySQL на
+              сервере. Собираю интерфейсы, которые не нужно объяснять.
+            </p>
+          </div>
+          <div class="type-row">
+            <div class="type-meta"><b>Small / caption</b>Shantell Sans 500–700 · 12–13 px<br />1.35–1.45</div>
+            <p class="type-small">
+              В ПРОДАКШЕНЕ · ДЛЯ ГАУ · 2026 · React 19 · TypeScript · Laravel 13
+            </p>
+          </div>
+          <div class="type-row">
+            <div class="type-meta"><b>Hand · заметка</b>Caveat 700 · 26–28 px<br />1.0–1.05</div>
+            <p class="type-hand">привет, я ✦ открыта к работе</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="ds-section" id="buttons">
+        <h2>Кнопки</h2>
+        <p class="ds-section__lead">
+          Главное действие — красное с белым текстом, второстепенное — белое с чёрной
+          рамкой, тихое — красная подчёркнутая ссылка. Все кнопки с жёсткой маркерной
+          тенью; нажатие сдвигает их на 1 px, наведение приподнимает на 2 px.
+        </p>
+
+        <div class="variant">
+          <div class="variant__name">Акцентная <code>.btn.btn--accent</code></div>
+          <div class="states">
+            <div class="state">
+              <button type="button" class="btn btn--accent" data-demo="Демо: «Смотреть проекты» нажата">
+                Смотреть проекты
+              </button><span>обычная</span>
+            </div>
+            <div class="state">
+              <button type="button" class="btn btn--accent is-hover" tabindex="-1" data-demo="Демо: состояние наведения">
+                Смотреть проекты
+              </button><span>наведение</span>
+            </div>
+            <div class="state">
+              <button type="button" class="btn btn--accent is-active" tabindex="-1" data-demo="Демо: состояние нажатия">
+                Смотреть проекты
+              </button><span>активно</span>
+            </div>
+            <div class="state">
+              <button type="button" class="btn btn--accent is-focus" data-demo="Демо: видимый фокус">
+                Смотреть проекты
+              </button><span>фокус</span>
+            </div>
+            <div class="state">
+              <button type="button" class="btn btn--accent" disabled>Смотреть проекты</button><span>disabled</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="variant">
+          <div class="variant__name">Второстепенная <code>.btn</code></div>
+          <div class="states">
+            <div class="state">
+              <button type="button" class="btn" data-demo="Демо: «Скачать CV» нажата">Скачать CV</button><span>обычная</span>
+            </div>
+            <div class="state">
+              <button type="button" class="btn is-hover" tabindex="-1" data-demo="Демо: состояние наведения">Скачать CV</button><span>наведение</span>
+            </div>
+            <div class="state">
+              <button type="button" class="btn is-active" tabindex="-1" data-demo="Демо: состояние нажатия">Скачать CV</button><span>активно</span>
+            </div>
+            <div class="state">
+              <button type="button" class="btn is-focus" data-demo="Демо: видимый фокус">Скачать CV</button><span>фокус</span>
+            </div>
+            <div class="state">
+              <button type="button" class="btn" disabled>Скачать CV</button><span>disabled</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="variant">
+          <div class="variant__name">Третья, тихая <code>.btn.btn--quiet</code></div>
+          <div class="states">
+            <div class="state">
+              <button type="button" class="btn btn--quiet" data-demo="Демо: тихое действие нажато">смотреть кейс →</button><span>обычная</span>
+            </div>
+            <div class="state">
+              <button type="button" class="btn btn--quiet is-hover" tabindex="-1" data-demo="Демо: состояние наведения">смотреть кейс →</button><span>наведение</span>
+            </div>
+            <div class="state">
+              <button type="button" class="btn btn--quiet is-active" tabindex="-1" data-demo="Демо: состояние нажатия">смотреть кейс →</button><span>активно</span>
+            </div>
+            <div class="state">
+              <button type="button" class="btn btn--quiet is-focus" data-demo="Демо: видимый фокус">смотреть кейс →</button><span>фокус</span>
+            </div>
+            <div class="state">
+              <button type="button" class="btn btn--quiet" disabled>смотреть кейс →</button><span>disabled</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="ds-section" id="fields">
+        <h2>Поля ввода</h2>
+        <p class="ds-section__lead">
+          В портфолио нет формы: связь идёт напрямую в Telegram, e-mail и hh.ru. Это
+          готовый набор для будущей обратной связи. Ошибка — тёмно-красная рамка,
+          иконка и текст; успех — чёрный текст с галочкой, без дополнительного цвета.
+        </p>
+
+        <div class="field-grid">
+          <div class="field-card">
+            <span class="field-card__state">Обычное</span>
+            <div class="field">
+              <label for="f-normal">Как к вам обращаться</label>
+              <input id="f-normal" name="f-normal" autocomplete="off" placeholder="Например, Анна" />
+              <span class="field__hint">Подпись всегда остаётся над полем.</span>
+            </div>
+          </div>
+          <div class="field-card">
+            <span class="field-card__state">Наведение</span>
+            <div class="field">
+              <label for="f-hover">Как к вам обращаться</label>
+              <input id="f-hover" class="is-hover" name="f-hover" autocomplete="off" placeholder="Например, Анна" />
+              <span class="field__hint">Рамка становится чёрной.</span>
+            </div>
+          </div>
+          <div class="field-card">
+            <span class="field-card__state">Фокус</span>
+            <div class="field">
+              <label for="f-focus">Как к вам обращаться</label>
+              <input id="f-focus" class="is-focus" name="f-focus" autocomplete="off" placeholder="Например, Анна" />
+              <span class="field__hint">Красное кольцо 3 px, отступ 2 px.</span>
+            </div>
+          </div>
+          <div class="field-card">
+            <span class="field-card__state">Заполненное</span>
+            <div class="field">
+              <label for="f-filled">Как к вам обращаться</label>
+              <input id="f-filled" name="f-filled" autocomplete="off" value="Анна" />
+              <span class="field__hint">Значение не дублирует подпись.</span>
+            </div>
+          </div>
+          <div class="field-card">
+            <span class="field-card__state">Заблокировано</span>
+            <div class="field">
+              <label for="f-disabled">Как к вам обращаться</label>
+              <input id="f-disabled" name="f-disabled" value="Недоступно" disabled />
+              <span class="field__hint">Серый фон и запрет изменения.</span>
+            </div>
+          </div>
+          <div class="field-card">
+            <span class="field-card__state">Ошибка</span>
+            <div class="field">
+              <label for="f-error">Как к вам обращаться</label>
+              <input
+                id="f-error"
+                class="is-error"
+                name="f-error"
+                value=""
+                placeholder="Например, Анна"
+                aria-invalid="true"
+                aria-describedby="f-error-message"
+              />
+              <span class="field__error" id="f-error-message">
+                <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2.2" />
+                  <path d="M12 7v6M12 16.5v.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+                </svg>
+                Напишите имя — хотя бы две буквы.
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <form class="live-form" id="live-form" novalidate>
+          <div class="field">
+            <label for="live-name">Живой пример: как к вам обращаться *</label>
+            <input
+              id="live-name"
+              name="live-name"
+              type="text"
+              required
+              autocomplete="given-name"
+              placeholder="Например, Анна"
+              aria-describedby="name-hint"
+            />
+            <span class="field__hint" id="name-hint">Ошибка появится при уходе с пустого поля и исчезнет после исправления.</span>
+            <span class="field__error" id="name-error" hidden>
+              <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2.2" />
+                <path d="M12 7v6M12 16.5v.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+              </svg>
+              Напишите имя — хотя бы две буквы.
+            </span>
+            <span class="field__ok" id="name-ok" role="status" hidden>✓ Имя заполнено — ошибка снята.</span>
+          </div>
+          <p class="live-form__note">
+            Это демонстрация состояний, а не отправка сообщения. В рабочем портфолио
+            кнопки ведут в Telegram, e-mail, GitHub и hh.ru.
+          </p>
+        </form>
+      </section>
+
+      <section class="ds-section" id="space">
+        <h2>Пространство, форма, движение</h2>
+        <p class="ds-section__lead">
+          Толстая чёрная линия 2–2.4 px, неровные радиусы, жёсткая тень со смещением и
+          умеренные отступы. Это маркерный лист, а не набор мягких SaaS-карточек.
+        </p>
+        <div class="tokens">
+          <div>
+            <h3>Отступы</h3>
+            <div class="space-row"><code>--s-xs</code><span class="space-bar" style="--w: 6px"></span><span>6 px</span></div>
+            <div class="space-row"><code>--s-sm</code><span class="space-bar" style="--w: 10px"></span><span>10 px</span></div>
+            <div class="space-row"><code>--s-md</code><span class="space-bar" style="--w: 16px"></span><span>16 px</span></div>
+            <div class="space-row"><code>--s-lg</code><span class="space-bar" style="--w: 24px"></span><span>24 px</span></div>
+            <div class="space-row"><code>--s-xl</code><span class="space-bar" style="--w: 34px"></span><span>34 px</span></div>
+          </div>
+          <div>
+            <h3>Радиусы, рамки и тени</h3>
+            <div class="radius-row">
+              <div class="radius-tile" style="--r: 5px">5 px</div>
+              <div class="radius-tile" style="--r: 9px 5px 11px 6px / 6px 11px 5px 9px">9 px</div>
+              <div class="radius-tile" style="--r: 13px 7px 15px 8px / 8px 15px 7px 13px">13 px</div>
+              <div class="radius-tile" style="--r: 100px">pill</div>
+            </div>
+            <ul class="ds-list" style="margin-top: 15px">
+              <li>Контур окна и карточек — <code>--ink</code>, 2.2–2.4 px.</li>
+              <li>Тень окна — 8/8 px, карточки — 4/4 px, кнопки — 3/3 px, без размытия.</li>
+              <li>Фон — клетка 30 px и косая штриховка в углу; декор не ловит клики.</li>
+              <li>Радиусы нарочно несимметричны: у окна, карточки и кнопки свои пропорции.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="ds-section" id="pieces">
+        <h2>Компоненты рабочего стола</h2>
+        <p class="ds-section__lead">
+          Папка запускает окно, окно показывает раздел, карточка открывает кейс. Активная
+          папка становится красной, остальные остаются чёрно-белыми; состояние всегда
+          продублировано тёмной плашкой с подписью.
+        </p>
+
+        <h3>Папки-аппликации</h3>
+        <div class="sample-folders">
+          <div class="sample-folder">
+            <span class="folder-art">
+              <span class="folder-art__paper"></span>
+              <span class="folder-art__glyph">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6" /><path d="M4.6 20.2c.6-3.7 3.6-6 7.4-6s6.8 2.3 7.4 6" /></svg>
+              </span>
+            </span>
+            <span class="sample-folder__label">обо мне</span>
+          </div>
+          <div class="sample-folder">
+            <span class="folder-art folder-art--active">
+              <span class="folder-art__paper"></span>
+              <span class="folder-art__glyph">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.2 6.2h6.1l2 2.3h9.5v10.2a1.6 1.6 0 0 1-1.6 1.6H4.8a1.6 1.6 0 0 1-1.6-1.6Z" /></svg>
+              </span>
+            </span>
+            <span class="sample-folder__label">проекты</span>
+          </div>
+          <div class="sample-folder">
+            <span class="folder-art folder-art--shade">
+              <span class="folder-art__paper"></span>
+              <span class="folder-art__glyph">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.4 8.3 4.2L12 11.8 3.7 7.6Z" /><path d="m4 12 8 4 8-4" /><path d="m4 16.4 8 4 8-4" /></svg>
+              </span>
+            </span>
+            <span class="sample-folder__label">стек</span>
+          </div>
+          <div class="sample-folder">
+            <span class="folder-art">
+              <span class="folder-art__paper"></span>
+              <span class="folder-art__glyph">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="5.6" width="17.6" height="12.8" rx="1.2" /><path d="m3.6 7 8.4 6 8.4-6" /></svg>
+              </span>
+            </span>
+            <span class="sample-folder__label">контакты</span>
+          </div>
+        </div>
+
+        <div class="sample-grid">
+          <div class="sample-win">
+            <div class="sample-win__bar">
+              <span>C:\susa\about_me.txt</span>
+              <span class="sample-win__ctrls" aria-hidden="true"><span>−</span><span>□</span><span>×</span></span>
+            </div>
+            <div class="sample-win__body">
+              <h4>окно как лист</h4>
+              <p>
+                Шапка — чёрная, тело — белое, закрытие — красное. Толстая рамка,
+                неровный радиус и жёсткая тень повторяют маркерный контур.
+              </p>
+              <div class="chips" style="margin-top: 13px">
+                <span class="chip chip--core">React 19</span>
+                <span class="chip">TypeScript</span>
+                <span class="chip">Laravel 13</span>
+                <span class="chip">MySQL 8.4</span>
+              </div>
+            </div>
+          </div>
+          <div class="sample-pcard">
+            <img src="../src/assets/svo.webp" alt="Страница входа в сервис «СВОи дети»" />
+            <div class="sample-pcard__body">
+              <div class="sample-pcard__kicker">в продакшене · для ГАУ · 2026</div>
+              <div class="sample-pcard__title">СВОи дети</div>
+              <div class="sample-pcard__tag">сайт и мобильное приложение для семей и психологов</div>
+              <div class="sample-pcard__go">смотреть кейс →</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="ds-section" id="motion">
+        <h2>Функции вне статичной точки</h2>
+        <p class="ds-section__lead">
+          Полная таблица с триггерами, клавиатурой и критериями приёмки — в
+          <a href="../DESIGN.md">DESIGN.md</a>. Ниже — короткая карта поведения.
+        </p>
+        <ul class="ds-list">
+          <li><b>Окна:</b> открытие по папке или клавише, закрытие крестиком, сворачивание, разворачивание, перетаскивание за заголовок мышью или касанием. В кейсе — Escape.</li>
+          <li><b>Кейс:</b> модальное окно с фокусом на кнопке закрытия; Escape и клик по фону закрывают; Tab зациклен внутри диалога.</li>
+          <li><b>Язык:</b> RU/EN меняет тексты и атрибут <code>lang</code>; выбор хранится в localStorage.</li>
+          <li><b>Навигация:</b> на мобильном панель закреплена сверху; на узком экране пункты переносятся на вторую строку, ничего не скрыто.</li>
+          <li><b>Движение:</b> появление окна 220 мс, подъём папки 180 мс, карточки 180 мс; постоянных анимаций нет; при reduced motion всё мгновенно.</li>
+          <li><b>Демо-кнопки на этой странице:</b> показывают короткий тост внизу; живые кнопки и поля принимают фокус с клавиатуры.</li>
+        </ul>
+      </section>
+
+      <footer class="ds-foot">
+        <span>susa · портфолио · маркерный рабочий стол</span>
+        <a href="../DESIGN.md">Открыть DESIGN.md →</a>
+      </footer>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      const toast = document.getElementById('toast');
+      let toastTimer;
+
+      document.querySelectorAll('[data-demo]').forEach((button) => {
+        button.addEventListener('click', () => {
+          toast.textContent = button.dataset.demo || 'Демо-действие выполнено';
+          toast.classList.add('is-visible');
+          window.clearTimeout(toastTimer);
+          toastTimer = window.setTimeout(() => toast.classList.remove('is-visible'), 2200);
+        });
+      });
+
+      const liveName = document.getElementById('live-name');
+      const liveError = document.getElementById('name-error');
+      const liveOk = document.getElementById('name-ok');
+
+      function validateName() {
+        const isValid = liveName.value.trim().length >= 2;
+        liveError.hidden = isValid;
+        liveOk.hidden = !isValid;
+        liveName.setAttribute('aria-invalid', String(!isValid));
+        liveName.setAttribute('aria-describedby', isValid ? 'name-hint name-ok' : 'name-hint name-error');
+        return isValid;
+      }
+
+      liveName.addEventListener('blur', validateName);
+      liveName.addEventListener('input', () => {
+        if (liveName.getAttribute('aria-invalid') === 'true') validateName();
+        else if (liveName.value.trim().length >= 2) validateName();
+        else {
+          liveOk.hidden = true;
+          liveName.removeAttribute('aria-invalid');
+          liveName.setAttribute('aria-describedby', 'name-hint');
+        }
+      });
+      document.getElementById('live-form').addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (!validateName()) liveName.focus();
+      });
+    </script>
+  </body>
+</html>

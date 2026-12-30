@@ -54,11 +54,11 @@ export function Mobile({
           <div className="mhero__ava">
             <Mascot variant="sketch" />
           </div>
-          <p className="kicker">
-            @{profile.nick} · {tr(profile.location, lang)}
-          </p>
           <h1 className="mhero__name">{tr(profile.name, lang)}</h1>
           <p className="mhero__role">{tr(profile.role, lang)}</p>
+          <p className="mhero__meta">
+            @{profile.nick} · {tr(profile.location, lang)}
+          </p>
           <p className="mhero__looking">{tr(profile.lookingFor, lang)}</p>
           <p className="mhero__status">
             <span className="dot" aria-hidden="true" />

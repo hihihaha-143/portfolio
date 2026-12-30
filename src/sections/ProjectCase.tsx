@@ -12,11 +12,32 @@ export function ProjectCase({
   onClose: () => void;
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     closeRef.current?.focus();
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
+      if (event.key === 'Tab') {
+        const dialog = dialogRef.current;
+        if (!dialog) return;
+        const focusable = Array.from(
+          dialog.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          ),
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
     };
     document.addEventListener('keydown', onKey);
     const previousOverflow = document.body.style.overflow;
@@ -24,6 +45,7 @@ export function ProjectCase({
     return () => {
       document.removeEventListener('keydown', onKey);
       document.body.style.overflow = previousOverflow;
+      if (trigger?.isConnected) trigger.focus({ preventScroll: true });
     };
   }, [onClose]);
 
@@ -34,7 +56,13 @@ export function ProjectCase({
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="case" role="dialog" aria-modal="true" aria-labelledby="case-title">
+      <div
+        ref={dialogRef}
+        className="case"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="case-title"
+      >
         <div className="win__bar win__bar--modal">
           <span className="win__title">
             <Icon name="folder" size={14} />
@@ -43,7 +71,7 @@ export function ProjectCase({
           <button
             ref={closeRef}
             type="button"
-            className="wbtn"
+            className="wbtn wbtn--close"
             onClick={onClose}
             aria-label={tr(ui.close, lang)}
           >

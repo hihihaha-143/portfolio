@@ -42,6 +42,12 @@ check('project card opens the case', Boolean(await page.$('.case')));
 await page.keyboard.press('Escape');
 await new Promise((resolve) => setTimeout(resolve, 200));
 check('escape closes the case', !(await page.$('.case')));
+check(
+  'focus returns to the project card after closing the case',
+  await page.evaluate(
+    () => document.activeElement === document.querySelector('.pcard:first-of-type .pcard__hit'),
+  ),
+);
 
 await page.click('.lang button:last-child');
 await new Promise((resolve) => setTimeout(resolve, 200));

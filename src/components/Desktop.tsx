@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Icon, type IconName } from './Icons';
+import { FolderIcon } from './FolderIcon';
 import { Mascot } from './Mascot';
 import { Win } from './Win';
 import { About } from '../sections/About';
@@ -46,6 +47,9 @@ function Doodles() {
       </svg>
       <svg className="doodle doodle--squiggle" viewBox="0 0 120 40">
         <path d="M4 30c14 0 10-20 24-20s10 20 24 20 10-20 24-20 10 20 24 20" />
+      </svg>
+      <svg className="doodle doodle--spiral" viewBox="0 0 64 64">
+        <path d="M33 34c0-5 8-5 8 0s-8 9-16 6S13 27 22 17s27-6 33 11c4 12-3 26-16 31-9 4-22 1-29-8" />
       </svg>
     </div>
   );
@@ -98,7 +102,9 @@ export function Desktop({
   return (
     <div className="app app--desktop">
       <div className="wall">
-        <span className="wall__mark">susa</span>
+        <span className="wall__mark" aria-hidden="true" data-impeccable-ignore="low-contrast">
+          susa
+        </span>
         <Doodles />
       </div>
 
@@ -113,7 +119,7 @@ export function Desktop({
               aria-pressed={active === id}
             >
               <span className="icon-btn__glyph">
-                <Icon name={WINDOWS[id].icon} size={26} />
+                <FolderIcon kind={id} />
               </span>
               <span className="icon-btn__label">{tr(ui[id], lang)}</span>
             </button>
@@ -163,13 +169,13 @@ export function Desktop({
             rel="noreferrer noopener"
           >
             <span className="icon-btn__glyph">
-              <Icon name="github" size={26} />
+              <FolderIcon kind="github" />
             </span>
             <span className="icon-btn__label">github</span>
           </a>
           <button type="button" className="icon-btn" onClick={() => open('cv')}>
             <span className="icon-btn__glyph">
-              <Icon name="doc" size={26} />
+              <FolderIcon kind="cv" />
             </span>
             <span className="icon-btn__label">{tr(ui.cv, lang)}</span>
           </button>
@@ -200,6 +206,11 @@ export function Desktop({
         </div>
 
         <div className="taskbar__spacer" />
+
+        <span className="taskbar__status">
+          <span className="dot" aria-hidden="true" />
+          {tr(profile.status, lang)}
+        </span>
 
         <span className="taskbar__build">сайт: React 18 · TS · Vite</span>
 

@@ -371,6 +371,7 @@ export const projects: Project[] = [
 
 export const ui = {
   about: { ru: 'обо мне', en: 'about me' } as L,
+  greeting: { ru: 'привет, я', en: 'hi, i’m' } as L,
   projects: { ru: 'проекты', en: 'projects' } as L,
   stack: { ru: 'стек', en: 'stack' } as L,
   contact: { ru: 'контакты', en: 'contact' } as L,

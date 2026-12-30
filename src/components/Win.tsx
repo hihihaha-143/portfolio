@@ -118,7 +118,12 @@ export function Win({
           >
             <Icon name="square" size={10} />
           </button>
-          <button type="button" className="wbtn" onClick={onClose} aria-label={tr(ui.close, lang)}>
+          <button
+            type="button"
+            className="wbtn wbtn--close"
+            onClick={onClose}
+            aria-label={tr(ui.close, lang)}
+          >
             <Icon name="close" size={11} />
           </button>
         </span>

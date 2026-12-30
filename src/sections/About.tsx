@@ -15,12 +15,19 @@ export function About({
 }) {
   return (
     <section className={compact ? 'about about--compact' : 'about'}>
-      <h1 className="about__title">{tr(ui.about, lang)}</h1>
+      {compact && (
+        <header className="sec-head">
+          <h1 className="about__title">{tr(ui.about, lang)}</h1>
+        </header>
+      )}
 
-      <div className="about__grid">
+      <div className="about__intro">
         {!compact && (
           <div className="about__photo">
-            <span className="about__sticker">open to work ✦</span>
+            <span className="about__tape" aria-hidden="true" />
+            <span className="about__sticker">
+              {lang === 'ru' ? 'открыта к работе' : 'open to work'} ✦
+            </span>
             <div className="about__cat">
               <Mascot variant="sketch" />
             </div>
@@ -30,27 +37,22 @@ export function About({
 
         <div className="about__text">
           {!compact && (
-            <dl className="meta">
-              <div className="meta__row">
-                <dt>{tr(ui.name, lang)}</dt>
-                <dd>{tr(profile.name, lang)}</dd>
-              </div>
-              <div className="meta__row">
-                <dt>{tr(ui.role, lang)}</dt>
-                <dd>{tr(profile.role, lang)}</dd>
-              </div>
-              <div className="meta__row">
-                <dt>{tr(ui.location, lang)}</dt>
-                <dd>{tr(profile.location, lang)}</dd>
-              </div>
-              <div className="meta__row">
-                <dt>{tr(ui.lookingFor, lang)}</dt>
-                <dd>
+            <>
+              <p className="about__hi">{tr(ui.greeting, lang)}</p>
+              <h1 className="about__name">{tr(profile.name, lang)}</h1>
+              <p className="about__role">{tr(profile.role, lang)}</p>
+              <div className="about__pills">
+                <span className="about__pill">{tr(profile.location, lang)}</span>
+                <span className="about__pill">
                   <span className="dot" aria-hidden="true" />
-                  {tr(profile.lookingFor, lang)}
-                </dd>
+                  {tr(profile.status, lang)}
+                </span>
               </div>
-            </dl>
+              <p className="about__looking">
+                <b>{tr(ui.lookingFor, lang)}</b>
+                {tr(profile.lookingFor, lang)}
+              </p>
+            </>
           )}
 
           <div className="bio">

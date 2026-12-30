@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Desktop } from './components/Desktop';
 import { Mobile } from './components/Mobile';
 import { ProjectCase } from './sections/ProjectCase';
@@ -16,6 +16,7 @@ export default function App() {
   const [lang, setLang] = useState<Lang>(getInitialLang);
   const [project, setProject] = useState<Project | null>(null);
   const [mobile, setMobile] = useState(() => window.matchMedia(MOBILE_QUERY).matches);
+  const closeProject = useCallback(() => setProject(null), []);
 
   useEffect(() => {
     const query = window.matchMedia(MOBILE_QUERY);
@@ -42,7 +43,7 @@ export default function App() {
       )}
 
       {project && (
-        <ProjectCase project={project} lang={lang} onClose={() => setProject(null)} />
+        <ProjectCase project={project} lang={lang} onClose={closeProject} />
       )}
     </>
   );
